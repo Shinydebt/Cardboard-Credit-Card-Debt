@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cardboard & Credit Card Debt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red: #e63946;
+      --green: #2dc653;
+      --yellow: #ffd60a;
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #222222;
+      --text: #f0f0f0;
+      --muted: #555;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* TICKER */
+    .ticker {
+      background: var(--red);
+      color: #000;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      z-index: 10;
+    }
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-inner span { margin: 0 40px; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 5;
+      padding: 48px 40px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 6vw, 72px);
+      line-height: 0.9;
+      letter-spacing: 2px;
+    }
+    .logo .amp { color: var(--red); }
+    .logo .sub {
+      display: block;
+      font-size: clamp(14px, 2vw, 20px);
+      color: var(--yellow);
+      letter-spacing: 6px;
+      margin-top: 4px;
+    }
+    .header-meta { text-align: right; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+    .live-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(45,198,83,0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(45,198,83,0); }
+    }
+
+    /* NAV */
+    nav {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    nav button:hover { color: var(--text); background: var(--surface); }
+    nav button.active { color: var(--yellow); border-bottom: 2px solid var(--yellow); background: var(--surface); }
+
+    /* LOADING */
+    .loading-state {
+      text-align: center;
+      padding: 80px 40px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+    .loading-state .spinner {
+      width: 32px; height: 32px;
+      border: 2px solid var(--border);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-state {
+      text-align: center;
+      padding: 80px 40px;
+      color: var(--red);
+      font-size: 12px;
+      letter-spacing: 1px;
+      line-height: 2;
+    }
+
+    /* MAIN */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 40px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-bottom: 48px;
+      border: 1px solid var(--border);
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .stat-card.spent::after { background: var(--red); }
+    .stat-card.sold::after { background: var(--yellow); }
+    .stat-card.net-pos::after { background: var(--green); }
+    .stat-card.net-neg::after { background: var(--red); }
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 5vw, 72px);
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+    .stat-card.spent .stat-value { color: var(--red); }
+    .stat-card.sold .stat-value { color: var(--yellow); }
+    .stat-card.net-pos .stat-value { color: var(--green); }
+    .stat-card.net-neg .stat-value { color: var(--red); }
+    .stat-sub { margin-top: 8px; font-size: 11px; color: var(--muted); }
+
+    /* DEBT BAR */
+    .debt-section { margin-bottom: 48px; }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .debt-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+    }
+    .debt-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .debt-bar-track {
+      height: 24px;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .debt-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), #ff6b6b);
+      transition: width 1.2s ease;
+      position: relative;
+    }
+    .debt-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 40px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15));
+    }
+    .debt-bar-pct {
+      text-align: center;
+      margin-top: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--red);
+      letter-spacing: 2px;
+    }
+    .debt-bar-pct span { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; margin-left: 8px; }
+
+    /* WEEKLY TABLE */
+    .weekly-section { margin-bottom: 48px; }
+    .week-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 120px 120px 120px;
+      gap: 2px;
+      margin-bottom: 2px;
+    }
+    .week-row > div {
+      background: var(--surface);
+      padding: 14px 18px;
+      font-size: 12px;
+    }
+    .week-row.header > div {
+      background: #1a1a1a;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .week-label { color: var(--yellow); font-size: 11px; letter-spacing: 1px; }
+    .week-net { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+    .week-net.pos { color: var(--green); }
+    .week-net.neg { color: var(--red); }
+
+    /* LEDGER */
+    .ledger-table { width: 100%; border-collapse: collapse; }
+    .ledger-table th {
+      background: #1a1a1a;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-table td {
+      padding: 14px 16px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ledger-table tr:hover td { background: #161616; }
+    .type-expense { color: var(--red); }
+    .type-income { color: var(--green); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid;
+      border-radius: 2px;
+    }
+    .badge-pack { border-color: var(--yellow); color: var(--yellow); }
+    .badge-sale { border-color: var(--green); color: var(--green); }
+    .badge-fee { border-color: var(--muted); color: var(--muted); }
+    .badge-ad { border-color: #a78bfa; color: #a78bfa; }
+
+    /* ABOUT */
+    .about-content {
+      max-width: 680px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 48px;
+    }
+    .about-content h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      color: var(--yellow);
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+    .about-content p { font-size: 13px; line-height: 1.9; color: #aaa; margin-bottom: 16px; }
+    .about-content p strong { color: var(--text); }
+    .about-rule { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    .channel-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .channel-links a {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .channel-links a:hover { border-color: var(--yellow); color: var(--yellow); }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 5;
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    /* EMPTY STATE */
+    .empty-row td {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 32px;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 28px 20px 20px; }
+      main { padding: 28px 20px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .week-row { grid-template-columns: 70px 1fr 80px 80px; }
+      .week-row > div:nth-child(4) { display: none; }
+      nav button { padding: 12px 14px; font-size: 10px; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+      .about-content { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ticker" id="ticker">
+  <div class="ticker-inner" id="ticker-inner">
+    <span>CARDBOARD &amp; CREDIT CARD DEBT</span>
+    <span>★</span>
+    <span>LOADING LIVE DATA...</span>
+    <span>★</span>
+    <span>CARDBOARD &amp; CREDIT CARD DEBT</span>
+    <span>★</span>
+    <span>LOADING LIVE DATA...</span>
+    <span>★</span>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    CARDBOARD <span class="amp">&</span><br>
+    CREDIT CARD DEBT
+    <span class="sub">THE HONEST NUMBERS</span>
+  </div>
+  <div class="header-meta">
+    <div><span class="live-dot"></span>LIVE P&amp;L TRACKER</div>
+    <div style="margin-top:6px;" id="header-updated">LOADING...</div>
+    <div style="margin-top:4px;">EST. 2026</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+  <button onclick="showPage('ledger', this)">Weekly Ledger</button>
+  <button onclick="showPage('about', this)">About</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="dashboard">
+    <div class="loading-state" id="dashboard-loading">
+      <div class="spinner"></div>
+      FETCHING LIVE DATA...
+    </div>
+    <div id="dashboard-content" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card spent">
+          <div class="stat-label">Total Spent</div>
+          <div class="stat-value" id="stat-spent">—</div>
+          <div class="stat-sub">Boxes · packs · fees · shipping</div>
+        </div>
+        <div class="stat-card sold">
+          <div class="stat-label">Actually Sold</div>
+          <div class="stat-value" id="stat-sold">—</div>
+          <div class="stat-sub">Cash received after TCGplayer fees</div>
+        </div>
+        <div class="stat-card" id="net-card">
+          <div class="stat-label">Net Position</div>
+          <div class="stat-value" id="stat-net">—</div>
+          <div class="stat-sub">The honest number. No fluff.</div>
+        </div>
+      </div>
+
+      <div class="debt-section">
+        <div class="section-label">Credit Card Balance</div>
+        <div class="debt-bar-wrap">
+          <div class="debt-bar-labels">
+            <span>$0</span>
+            <span id="debt-current-label">—</span>
+            <span id="debt-limit-label">—</span>
+          </div>
+          <div class="debt-bar-track">
+            <div class="debt-bar-fill" id="debt-bar" style="width:0%"></div>
+          </div>
+          <div class="debt-bar-pct" id="debt-pct">—<span>of limit used</span></div>
+        </div>
+      </div>
+
+      <div class="weekly-section">
+        <div class="section-label">Weekly Breakdown</div>
+        <div class="week-row header">
+          <div>Week</div>
+          <div>Summary</div>
+          <div>Spent</div>
+          <div>Sold</div>
+          <div>Net</div>
+        </div>
+        <div id="weekly-rows"></div>
+      </div>
+    </div>
+    <div class="error-state" id="dashboard-error" style="display:none;">
+      COULD NOT LOAD DATA.<br>
+      CHECK THAT YOUR GOOGLE SHEET IS SET TO<br>
+      "ANYONE WITH THE LINK CAN VIEW"
+    </div>
+  </div>
+
+  <!-- LEDGER -->
+  <div class="page" id="ledger">
+    <div class="loading-state" id="ledger-loading">
+      <div class="spinner"></div>
+      FETCHING LEDGER...
+    </div>
+    <div id="ledger-content" style="display:none;">
+      <div class="section-label" style="margin-bottom:24px;">Itemized Line-by-Line — All Transactions</div>
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Running Net</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+      <div style="margin-top:16px; font-size:11px; color:var(--muted); letter-spacing:1px;">
+        * All amounts reflect actual cash received/paid. No pull value inflation.
+      </div>
+    </div>
+    <div class="error-state" id="ledger-error" style="display:none;">
+      COULD NOT LOAD LEDGER DATA.
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="page" id="about">
+    <div class="about-content">
+      <h2>What Is This?</h2>
+      <p>Everyone in the Magic: The Gathering community jokes about going into <strong>credit card debt for shiny cardboard.</strong> I'm actually doing it — and showing every dollar.</p>
+      <p>The experiment is simple: one dedicated credit card, used exclusively for buying packs. I rip them on camera. I list what I pull. I track what it sells for. The question is whether pack ripping can actually pay off the debt it creates.</p>
+      <hr class="about-rule"/>
+      <p><strong>Full disclosure:</strong> I already run a TCG store. I'm not starting from zero and I won't pretend otherwise. The printing equipment, shipping supplies, and store infrastructure were all in place before this idea existed. I'm not rebuilding any of it for this project — that would be stupid. But you deserve to know it's there. Every ongoing cost from this point forward is tracked and shown. Nothing is hidden.</p>
+      <p>No inflated pull values. No skipping the bad weeks. No pretending a $3 rare is worth $15 because TCGplayer says so. Just <strong>actual money in, actual money out,</strong> updated every week.</p>
+      <p>Fees, shipping costs, slow weeks, bad pulls — all of it is here. Maybe the math works. Probably it doesn't. We'll find out together.</p>
+      <p>Follow along on YouTube for the pack openings, the reactions, and the full weekly breakdown.</p>
+      <div class="channel-links">
+        <a href="#">YouTube ↗</a>
+        <a href="#">Instagram ↗</a>
+        <a href="#">TCG Store ↗</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div>© CARDBOARD &amp; CREDIT CARD DEBT</div>
+  <div>UPDATED WEEKLY · NO BS · REAL NUMBERS</div>
+</footer>
+
+<script>
+  // ============================================================
+  // CONFIGURATION — YOUR GOOGLE SHEET ID GOES HERE
+  // ============================================================
+  const SHEET_ID = '1cMhCMna995-l8Vd7PNUlTev3-PMukP9iDXrblGhQ-Vg';
+  const BASE = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=`;
+
+  // ============================================================
+  // NAV
+  // ============================================================
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(d => d.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ============================================================
+  // FETCH SHEET DATA
+  // ============================================================
+  async function fetchSheet(tabName) {
+    const url = BASE + encodeURIComponent(tabName);
+    const res = await fetch(url);
+    const text = await res.text();
+    // Google wraps response in /*O_o*/ google.visualization.Query.setResponse({...});
+    const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+    return json.table;
+  }
+
+  function tableToObjects(table) {
+    if (!table || !table.rows) return [];
+    const cols = table.cols.map(c => c.label);
+    return table.rows.map(row => {
+      const obj = {};
+      row.c.forEach((cell, i) => {
+        obj[cols[i]] = cell ? cell.v : '';
+      });
+      return obj;
+    });
+  }
+
+  function fmt(val) {
+    const n = parseFloat(val);
+    if (isNaN(n)) return '—';
+    const abs = Math.abs(n);
+    const str = '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    return n < 0 ? '-' + str : str;
+  }
+
+  function badgeFor(type) {
+    if (!type) return '';
+    const t = type.toLowerCase();
+    if (t === 'pack') return '<span class="badge badge-pack">Pack</span>';
+    if (t === 'sale') return '<span class="badge badge-sale">Sale</span>';
+    if (t === 'fee') return '<span class="badge badge-fee">Fee</span>';
+    if (t === 'ad') return '<span class="badge badge-ad">Ad Revenue</span>';
+    return `<span class="badge badge-fee">${type}</span>`;
+  }
+
+  // ============================================================
+  // LOAD DASHBOARD
+  // ============================================================
+  async function loadDashboard() {
+    try {
+      // Totals
+      const totalsTable = await fetchSheet('Totals');
+      const totals = tableToObjects(totalsTable)[0];
+
+      const spent = parseFloat(totals.total_spent) || 0;
+      const sold = parseFloat(totals.actually_sold) || 0;
+      const net = parseFloat(totals.net) || 0;
+      const ccBalance = parseFloat(totals.cc_balance) || 0;
+      const ccLimit = parseFloat(totals.cc_limit) || 2000;
+      const lastUpdated = totals.last_updated || '—';
+
+      document.getElementById('stat-spent').textContent = fmt(-spent);
+      document.getElementById('stat-sold').textContent = fmt(sold);
+      document.getElementById('stat-net').textContent = fmt(net);
+      document.getElementById('header-updated').textContent = 'LAST UPDATED: ' + lastUpdated;
+
+      const netCard = document.getElementById('net-card');
+      netCard.classList.remove('net-pos', 'net-neg');
+      netCard.classList.add(net >= 0 ? 'net-pos' : 'net-neg');
+
+      const pct = Math.min((ccBalance / ccLimit) * 100, 100).toFixed(1);
+      document.getElementById('debt-bar').style.width = pct + '%';
+      document.getElementById('debt-pct').innerHTML = pct + '% <span>of limit used</span>';
+      document.getElementById('debt-current-label').textContent = 'CURRENT: ' + fmt(ccBalance);
+      document.getElementById('debt-limit-label').textContent = 'LIMIT: ' + fmt(ccLimit);
+
+      // Weekly
+      const weeklyTable = await fetchSheet('Weekly');
+      const weeks = tableToObjects(weeklyTable);
+      const weeklyEl = document.getElementById('weekly-rows');
+
+      if (weeks.length === 0) {
+        weeklyEl.innerHTML = '<div style="background:var(--surface);padding:24px;color:var(--muted);font-size:11px;letter-spacing:1px;">NO WEEKLY DATA YET — ADD ROWS TO YOUR GOOGLE SHEET</div>';
+      } else {
+        weeklyEl.innerHTML = weeks.map(w => {
+          const wNet = parseFloat(w.net) || 0;
+          const isPos = wNet >= 0;
+          return `
+            <div class="week-row">
+              <div class="week-label">${w.week || '—'}</div>
+              <div style="font-size:11px;color:#888;">${w.summary || ''}</div>
+              <div style="color:var(--red);">${fmt(-(parseFloat(w.spent)||0))}</div>
+              <div style="color:var(--yellow);">${fmt(parseFloat(w.sold)||0)}</div>
+              <div class="week-net ${isPos ? 'pos' : 'neg'}">${fmt(wNet)}</div>
+            </div>`;
+        }).join('');
+      }
+
+      // Update ticker
+      const tickerText = `CARDBOARD &amp; CREDIT CARD DEBT ★ TOTAL SPENT: ${fmt(-spent)} ★ ACTUALLY SOLD: ${fmt(sold)} ★ NET: ${fmt(net)} ★ UPDATED: ${lastUpdated} ★ `;
+      document.getElementById('ticker-inner').innerHTML = tickerText + tickerText;
+
+      document.getElementById('dashboard-loading').style.display = 'none';
+      document.getElementById('dashboard-content').style.display = 'block';
+
+    } catch(e) {
+      console.error(e);
+      document.getElementById('dashboard-loading').style.display = 'none';
+      document.getElementById('dashboard-error').style.display = 'block';
+    }
+  }
+
+  // ============================================================
+  // LOAD LEDGER
+  // ============================================================
+  async function loadLedger() {
+    try {
+      const table = await fetchSheet('Ledger');
+      const rows = tableToObjects(table);
+      const tbody = document.getElementById('ledger-rows');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">NO TRANSACTIONS YET — ADD ROWS TO YOUR LEDGER TAB</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          const amt = parseFloat(r.amount) || 0;
+          const rnet = parseFloat(r.running_net) || 0;
+          const isIncome = amt >= 0;
+          return `
+            <tr>
+              <td>${r.date || '—'}</td>
+              <td>${r.description || '—'}</td>
+              <td>${badgeFor(r.type)}</td>
+              <td class="${isIncome ? 'type-income' : 'type-expense'}">${amt >= 0 ? '+' : ''}${fmt(amt)}</td>
+              <td class="${rnet >= 0 ? 'type-income' : 'type-expense'}">${fmt(rnet)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('ledger-loading').style.display = 'none';
+      document.getElementById('ledger-content').style.display = 'block';
+
+    } catch(e) {
+      console.error(e);
+      document.getElementById('ledger-loading').style.display = 'none';
+      document.getElementById('ledger-error').style.display = 'block';
+    }
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  loadDashboard();
+  loadLedger();
+</script>
+</body>
+</html>
