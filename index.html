@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Cardboard & Credit Card Debt</title>
+  <title>Tavern Ledgers | The Tavern Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
   <style>
     :root {
-      --rust: #b3492f;
-      --rust-bright: #d1603f;
-      --sage: #5c8a52;
-      --sage-bright: #74a768;
-      --brass: #c99a3c;
-      --bg: #15110d;
-      --surface: #1d1811;
-      --surface-2: #251e15;
-      --border: #35291d;
-      --text: #f0e6d2;
-      --muted: #8d8172;
+      --rust: #9c3a2e;
+      --rust-bright: #b8483a;
+      --sage: #3f6b3a;
+      --sage-bright: #4f8a48;
+      --gold: #a97c1f;
+      --gold-bright: #c99a3c;
+      --brand: #8a5a1f;
+      --bg: #f2e9d8;
+      --surface: #ece0c8;
+      --surface-2: #e3d4b3;
+      --border: #cbb98d;
+      --text: #362b1f;
+      --muted: #7d6a4f;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -31,7 +33,7 @@
       content: '';
       position: fixed;
       inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
       pointer-events: none;
       z-index: 0;
       opacity: 0.5;
@@ -39,8 +41,8 @@
 
     /* TICKER */
     .ticker {
-      background: var(--brass);
-      color: #171310;
+      background: var(--text);
+      color: var(--gold-bright);
       font-family: 'Bebas Neue', sans-serif;
       font-size: 13px;
       letter-spacing: 2px;
@@ -78,11 +80,10 @@
       line-height: 0.9;
       letter-spacing: 2px;
     }
-    .logo .amp { color: var(--rust-bright); }
     .logo .sub {
       display: block;
       font-size: clamp(13px, 1.8vw, 18px);
-      color: var(--brass);
+      color: var(--gold);
       letter-spacing: 6px;
       margin-top: 4px;
     }
@@ -97,7 +98,7 @@
       font-family: 'Cinzel', serif;
       font-size: 10px;
       letter-spacing: 2px;
-      color: var(--brass);
+      color: var(--brand);
       background: var(--surface);
     }
     .tavern-badge::before { content: '◆'; font-size: 8px; }
@@ -111,8 +112,8 @@
       animation: pulse 2s ease-in-out infinite;
     }
     @keyframes pulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(116,167,104,0.4); }
-      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(116,167,104,0); }
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(79,138,72,0.35); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(79,138,72,0); }
     }
 
     /* NAV */
@@ -137,7 +138,7 @@
       transition: all 0.2s;
     }
     nav button.nav-btn:hover { color: var(--text); background: var(--surface); }
-    nav button.nav-btn.active { color: var(--brass); border-bottom: 2px solid var(--brass); background: var(--surface); }
+    nav button.nav-btn.active { color: var(--brand); border-bottom: 2px solid var(--brand); background: var(--surface); }
 
     .dropdown-menu {
       display: none;
@@ -145,12 +146,12 @@
       top: 100%;
       left: 0;
       min-width: 280px;
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-top: none;
       max-height: 360px;
       overflow-y: auto;
-      box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+      box-shadow: 0 12px 24px rgba(54,43,31,0.18);
     }
     .dropdown-menu.open { display: block; }
     .dropdown-menu button {
@@ -169,7 +170,7 @@
       padding: 12px 16px;
       cursor: pointer;
     }
-    .dropdown-menu button:hover { background: var(--surface); color: var(--brass); }
+    .dropdown-menu button:hover { background: var(--surface-2); color: var(--brand); }
     .dropdown-menu .chapter-num-tag { color: var(--muted); margin-right: 8px; }
     .dropdown-empty { padding: 16px; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
 
@@ -184,7 +185,7 @@
     .loading-state .spinner {
       width: 32px; height: 32px;
       border: 2px solid var(--border);
-      border-top-color: var(--brass);
+      border-top-color: var(--brand);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 20px;
@@ -194,7 +195,7 @@
     .error-state {
       text-align: center;
       padding: 80px 40px;
-      color: var(--rust-bright);
+      color: var(--rust);
       font-size: 12px;
       letter-spacing: 1px;
       line-height: 2;
@@ -216,7 +217,7 @@
       font-family: 'Cinzel', serif;
       font-size: 11px;
       letter-spacing: 4px;
-      color: var(--brass);
+      color: var(--brand);
       margin-bottom: 8px;
     }
     .page-title {
@@ -247,7 +248,7 @@
       height: 3px;
     }
     .stat-card.spent::after { background: var(--rust); }
-    .stat-card.sold::after { background: var(--brass); }
+    .stat-card.sold::after { background: var(--gold); }
     .stat-card.net-pos::after { background: var(--sage); }
     .stat-card.net-neg::after { background: var(--rust); }
     .stat-label {
@@ -263,10 +264,10 @@
       line-height: 1;
       letter-spacing: 2px;
     }
-    .stat-card.spent .stat-value { color: var(--rust-bright); }
-    .stat-card.sold .stat-value { color: var(--brass); }
-    .stat-card.net-pos .stat-value { color: var(--sage-bright); }
-    .stat-card.net-neg .stat-value { color: var(--rust-bright); }
+    .stat-card.spent .stat-value { color: var(--rust); }
+    .stat-card.sold .stat-value { color: var(--gold); }
+    .stat-card.net-pos .stat-value { color: var(--sage); }
+    .stat-card.net-neg .stat-value { color: var(--rust); }
     .stat-sub { margin-top: 8px; font-size: 11px; color: var(--muted); }
 
     /* SECTIONS */
@@ -299,7 +300,7 @@
     }
     .util-track {
       height: 22px;
-      background: #100d09;
+      background: #ddcda8;
       border: 1px solid var(--border);
       position: relative;
       overflow: hidden;
@@ -314,7 +315,7 @@
       margin-top: 10px;
       font-family: 'Bebas Neue', sans-serif;
       font-size: 26px;
-      color: var(--rust-bright);
+      color: var(--rust);
       letter-spacing: 2px;
     }
     .util-pct span { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; margin-left: 8px; }
@@ -333,7 +334,7 @@
     .gauge-track {
       height: 18px;
       border-radius: 9px;
-      background: linear-gradient(90deg, var(--rust) 0%, var(--brass) 50%, var(--sage) 100%);
+      background: linear-gradient(90deg, var(--rust) 0%, var(--gold-bright) 50%, var(--sage) 100%);
       position: relative;
       border: 1px solid var(--border);
     }
@@ -344,7 +345,7 @@
       height: 28px;
       background: var(--text);
       border-radius: 2px;
-      box-shadow: 0 0 6px rgba(0,0,0,0.6);
+      box-shadow: 0 0 0 2px var(--bg), 0 2px 6px rgba(54,43,31,0.4);
       transform: translateX(-2px);
       transition: left 1s ease;
     }
@@ -380,10 +381,10 @@
       text-transform: uppercase;
     }
     .chapter-row:not(.header):hover > div { background: var(--surface-2); }
-    .chapter-num-label { color: var(--brass); font-size: 11px; letter-spacing: 1px; }
+    .chapter-num-label { color: var(--brand); font-size: 11px; letter-spacing: 1px; }
     .chapter-net { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1px; }
-    .chapter-net.pos { color: var(--sage-bright); }
-    .chapter-net.neg { color: var(--rust-bright); }
+    .chapter-net.pos { color: var(--sage); }
+    .chapter-net.neg { color: var(--rust); }
 
     /* STATUS BADGES */
     .status-badge {
@@ -395,8 +396,8 @@
       border: 1px solid;
       border-radius: 2px;
     }
-    .status-active { border-color: var(--sage-bright); color: var(--sage-bright); }
-    .status-complete { border-color: var(--brass); color: var(--brass); }
+    .status-active { border-color: var(--sage); color: var(--sage); }
+    .status-complete { border-color: var(--gold); color: var(--gold); }
     .status-upcoming { border-color: var(--muted); color: var(--muted); }
 
     /* CHAPTER PAGE */
@@ -436,11 +437,11 @@
       color: var(--muted);
       line-height: 1.7;
     }
-    .pull-note strong { color: var(--brass); }
+    .pull-note strong { color: var(--brand); }
     .pull-note .pull-figure {
       font-family: 'Bebas Neue', sans-serif;
       font-size: 24px;
-      color: var(--brass);
+      color: var(--brand);
       margin-right: 10px;
     }
 
@@ -463,8 +464,8 @@
       background: var(--surface);
     }
     .ledger-table tr:hover td { background: var(--surface-2); }
-    .type-expense { color: var(--rust-bright); }
-    .type-income { color: var(--sage-bright); }
+    .type-expense { color: var(--rust); }
+    .type-income { color: var(--sage); }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -474,11 +475,11 @@
       border: 1px solid;
       border-radius: 2px;
     }
-    .badge-pack { border-color: var(--brass); color: var(--brass); }
-    .badge-box { border-color: var(--brass); color: var(--brass); }
-    .badge-sale { border-color: var(--sage-bright); color: var(--sage-bright); }
+    .badge-pack { border-color: var(--gold); color: var(--gold); }
+    .badge-box { border-color: var(--gold); color: var(--gold); }
+    .badge-sale { border-color: var(--sage); color: var(--sage); }
     .badge-fee { border-color: var(--muted); color: var(--muted); }
-    .badge-ad { border-color: #a78bd6; color: #a78bd6; }
+    .badge-ad { border-color: #6b4fa0; color: #6b4fa0; }
 
     /* ABOUT */
     .about-content {
@@ -490,11 +491,11 @@
     .about-content h2 {
       font-family: 'Bebas Neue', sans-serif;
       font-size: 36px;
-      color: var(--brass);
+      color: var(--brand);
       letter-spacing: 2px;
       margin-bottom: 24px;
     }
-    .about-content p { font-size: 13px; line-height: 1.9; color: #b5a98f; margin-bottom: 16px; }
+    .about-content p { font-size: 13px; line-height: 1.9; color: #55442f; margin-bottom: 16px; }
     .about-content p strong { color: var(--text); }
     .about-rule { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
     .channel-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
@@ -509,7 +510,7 @@
       text-transform: uppercase;
       transition: all 0.2s;
     }
-    .channel-links a:hover { border-color: var(--brass); color: var(--brass); }
+    .channel-links a:hover { border-color: var(--brand); color: var(--brand); }
 
     /* FOOTER */
     footer {
@@ -559,11 +560,11 @@
 
 <div class="ticker" id="ticker">
   <div class="ticker-inner" id="ticker-inner">
-    <span>CARDBOARD &amp; CREDIT CARD DEBT</span>
+    <span>TAVERN LEDGERS</span>
     <span>★</span>
     <span>LOADING LIVE DATA...</span>
     <span>★</span>
-    <span>CARDBOARD &amp; CREDIT CARD DEBT</span>
+    <span>TAVERN LEDGERS</span>
     <span>★</span>
     <span>LOADING LIVE DATA...</span>
     <span>★</span>
@@ -573,11 +574,10 @@
 <header>
   <div>
     <div class="logo">
-      CARDBOARD <span class="amp">&</span><br>
-      CREDIT CARD DEBT
+      TAVERN LEDGERS
       <span class="sub">THE HONEST NUMBERS</span>
     </div>
-    <div class="tavern-badge">TAVERN LEDGERS</div>
+    <div class="tavern-badge">THE TAVERN GAMES</div>
   </div>
   <div class="header-meta">
     <div><span class="live-dot"></span>LIVE P&amp;L TRACKER</div>
@@ -608,7 +608,7 @@
       FETCHING LIVE DATA...
     </div>
     <div id="lifetime-content" style="display:none;">
-      <div class="eyebrow">TAVERN LEDGERS · EVERY CHAPTER, ONE OVERVIEW</div>
+      <div class="eyebrow">A THE TAVERN GAMES SERIES · EVERY CHAPTER, ONE OVERVIEW</div>
       <div class="page-title">Lifetime Dashboard</div>
 
       <div class="stats-grid">
@@ -687,12 +687,12 @@
       <p>Everyone in the Magic: The Gathering community jokes about going into <strong>credit card debt for shiny cardboard.</strong> I'm actually doing it — and showing every dollar.</p>
       <p>The experiment is simple: one dedicated credit card, used exclusively for buying packs. I rip them on camera. I list what I pull. I track what it sells for. Each set gets its own Chapter in the Tavern Ledgers, and the Lifetime Dashboard tracks the whole arc. The question is whether pack ripping can actually pay off the debt it creates.</p>
       <hr class="about-rule"/>
-      <p><strong>Full disclosure:</strong> I already run a TCG store. I'm not starting from zero and I won't pretend otherwise. The printing equipment, shipping supplies, and store infrastructure were all in place before this idea existed. I'm not rebuilding any of it for this project — that would be stupid. But you deserve to know it's there. Every ongoing cost from this point forward is tracked and shown. Nothing is hidden.</p>
+      <p><strong>Full disclosure:</strong> I already run a TCG store, The Tavern Games. I'm not starting from zero and I won't pretend otherwise. The printing equipment, shipping supplies, and store infrastructure were all in place before this idea existed. I'm not rebuilding any of it for this project — that would be stupid. But you deserve to know it's there. Every ongoing cost from this point forward is tracked and shown. Nothing is hidden.</p>
       <p>No inflated pull values. No skipping the bad weeks. No pretending a $3 rare is worth $15 because TCGplayer says so. Pull values are shown for reference only, clearly marked — the real numbers are what's actually spent and actually sold, <strong>actual money in, actual money out,</strong> updated every week.</p>
       <p>Fees, shipping costs, slow weeks, bad pulls — all of it is here. Maybe the math works. Probably it doesn't. We'll find out together.</p>
       <p>Follow along on YouTube for the pack openings, the reactions, and the full weekly breakdown.</p>
       <div class="channel-links">
-        <a href="https://www.youtube.com/@CardboardandCreditCardDebt" target="_blank" rel="noopener">YouTube ↗</a>
+        <a href="https://www.youtube.com/@Thetaverngames" target="_blank" rel="noopener">YouTube ↗</a>
         <a href="https://thetaverngames.com" target="_blank" rel="noopener">Thetaverngames.com ↗</a>
         <a href="https://www.tcgplayer.com/sellers/The-Tavern-Games/ae796834" target="_blank" rel="noopener">TCG Store ↗</a>
       </div>
@@ -702,7 +702,7 @@
 </main>
 
 <footer>
-  <div>© CARDBOARD &amp; CREDIT CARD DEBT</div>
+  <div>© TAVERN LEDGERS · THE TAVERN GAMES</div>
   <div>UPDATED WEEKLY · NO BS · REAL NUMBERS</div>
 </footer>
 
@@ -788,7 +788,7 @@
       readoutEl.style.color = 'var(--muted)';
     } else {
       readoutEl.textContent = (net >= 0 ? '+' : '') + fmt(net) + ' NET';
-      readoutEl.style.color = net >= 0 ? 'var(--sage-bright)' : 'var(--rust-bright)';
+      readoutEl.style.color = net >= 0 ? 'var(--sage)' : 'var(--rust)';
     }
   }
 
@@ -891,14 +891,14 @@
             <div class="chapter-num-label">CH. ${c.chapter_num}</div>
             <div>${c.chapter_name || 'Untitled'}</div>
             <div>${statusBadge(c.status)}</div>
-            <div style="color:var(--rust-bright);">${fmt(-c.spent)}</div>
-            <div style="color:var(--brass);">${fmt(c.sold)}</div>
+            <div style="color:var(--rust);">${fmt(-c.spent)}</div>
+            <div style="color:var(--gold);">${fmt(c.sold)}</div>
             <div class="chapter-net ${cNet >= 0 ? 'pos' : 'neg'}">${fmt(cNet)}</div>
           </div>`;
       }).join('');
     }
 
-    const tickerText = `CARDBOARD &amp; CREDIT CARD DEBT ★ TOTAL SPENT: ${fmt(-totalSpent)} ★ ACTUALLY SOLD: ${fmt(totalSold)} ★ NET: ${fmt(net)} ★ UPDATED: ${lastUpdated} ★ `;
+    const tickerText = `TAVERN LEDGERS ★ TOTAL SPENT: ${fmt(-totalSpent)} ★ ACTUALLY SOLD: ${fmt(totalSold)} ★ NET: ${fmt(net)} ★ UPDATED: ${lastUpdated} ★ `;
     document.getElementById('ticker-inner').innerHTML = tickerText + tickerText;
   }
 
@@ -926,7 +926,7 @@
     document.getElementById('chapter-content').innerHTML = `
       <div class="chapter-header-row">
         <div>
-          <div class="eyebrow">TAVERN LEDGERS · CHAPTER ${ch.chapter_num}</div>
+          <div class="eyebrow">THE TAVERN GAMES · CHAPTER ${ch.chapter_num}</div>
           <div class="chapter-title">${ch.chapter_name || 'Untitled Chapter'}</div>
         </div>
         <div>${statusBadge(ch.status)}</div>
@@ -995,7 +995,7 @@
         </table>
       </div>
 
-      ${ch.summary ? `<div class="section"><div class="panel" style="font-size:13px;color:#b5a98f;line-height:1.8;">${ch.summary}</div></div>` : ''}
+      ${ch.summary ? `<div class="section"><div class="panel" style="font-size:13px;color:#55442f;line-height:1.8;">${ch.summary}</div></div>` : ''}
     `;
 
     renderGauge(
