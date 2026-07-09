@@ -289,37 +289,6 @@
       padding: 28px 32px;
     }
 
-    /* UTILIZATION BAR (credit card) */
-    .util-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      letter-spacing: 1px;
-    }
-    .util-track {
-      height: 22px;
-      background: #ddcda8;
-      border: 1px solid var(--border);
-      position: relative;
-      overflow: hidden;
-    }
-    .util-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--rust), var(--rust-bright));
-      transition: width 1.2s ease;
-    }
-    .util-pct {
-      text-align: center;
-      margin-top: 10px;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 26px;
-      color: var(--rust);
-      letter-spacing: 2px;
-    }
-    .util-pct span { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; margin-left: 8px; }
-
     /* GAUGE BAR (net position, red -> green) */
     .gauge-wrap { margin-top: 6px; }
     .gauge-labels {
@@ -630,21 +599,6 @@
       </div>
 
       <div class="section">
-        <div class="section-label">Credit Card Balance</div>
-        <div class="panel">
-          <div class="util-labels">
-            <span>$0</span>
-            <span id="debt-current-label">—</span>
-            <span id="debt-limit-label">—</span>
-          </div>
-          <div class="util-track">
-            <div class="util-fill" id="debt-bar" style="width:0%"></div>
-          </div>
-          <div class="util-pct" id="debt-pct">—<span>of limit used</span></div>
-        </div>
-      </div>
-
-      <div class="section">
         <div class="section-label">Lifetime Net Gauge</div>
         <div class="panel">
           <div class="gauge-wrap">
@@ -684,8 +638,8 @@
   <div class="page" id="about">
     <div class="about-content">
       <h2>What Is This?</h2>
-      <p>Everyone in the Magic: The Gathering community jokes about going into <strong>credit card debt for shiny cardboard.</strong> I'm actually doing it — and showing every dollar.</p>
-      <p>The experiment is simple: one dedicated credit card, used exclusively for buying packs. I rip them on camera. I list what I pull. I track what it sells for. Each set gets its own Chapter in the Tavern Ledgers, and the Lifetime Dashboard tracks the whole arc. The question is whether pack ripping can actually pay off the debt it creates.</p>
+      <p>Everyone in the Magic: The Gathering community jokes about going into <strong>credit card debt for shiny cardboard.</strong> That's the joke this started as. It's turned into something simpler: track every dollar spent buying packs, and every dollar they actually sell for, in public — no matter how the money moves.</p>
+      <p>The experiment is simple: buy packs, rip them on camera, list what I pull, track what it sells for. Each set gets its own Chapter in the Tavern Ledgers, and the Lifetime Dashboard tracks the whole arc. The question is whether pack ripping can actually pay for itself.</p>
       <hr class="about-rule"/>
       <p><strong>Full disclosure:</strong> I already run a TCG store, The Tavern Games. I'm not starting from zero and I won't pretend otherwise. The printing equipment, shipping supplies, and store infrastructure were all in place before this idea existed. I'm not rebuilding any of it for this project — that would be stupid. But you deserve to know it's there. Every ongoing cost from this point forward is tracked and shown. Nothing is hidden.</p>
       <p>No inflated pull values. No skipping the bad weeks. No pretending a $3 rare is worth $15 because TCGplayer says so. Pull values are shown for reference only, clearly marked — the real numbers are what's actually spent and actually sold, <strong>actual money in, actual money out,</strong> updated every week.</p>
@@ -863,16 +817,8 @@
     netCard.classList.remove('net-pos', 'net-neg');
     netCard.classList.add(net >= 0 ? 'net-pos' : 'net-neg');
 
-    const ccBalance = num(totals.cc_balance);
-    const ccLimit = num(totals.cc_limit) || 2000;
     const lastUpdated = totals.last_updated || '—';
     document.getElementById('header-updated').textContent = 'LAST UPDATED: ' + lastUpdated;
-
-    const pct = Math.min((ccBalance / ccLimit) * 100, 100).toFixed(1);
-    document.getElementById('debt-bar').style.width = pct + '%';
-    document.getElementById('debt-pct').innerHTML = pct + '% <span>of limit used</span>';
-    document.getElementById('debt-current-label').textContent = 'CURRENT: ' + fmt(ccBalance);
-    document.getElementById('debt-limit-label').textContent = 'LIMIT: ' + fmt(ccLimit);
 
     renderGauge(
       document.getElementById('lifetime-gauge-marker'),
