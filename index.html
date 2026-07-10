@@ -748,15 +748,15 @@
 
   function badgeFor(type) {
     if (!type) return '';
-    const t = type.toLowerCase();
-    if (t === 'pack' || t === 'packs') return '<span class="badge badge-pack">Pack</span>';
-    if (t === 'box' || t === 'boxes') return '<span class="badge badge-box">Box</span>';
-    if (t === 'case' || t === 'cases') return '<span class="badge badge-box">Case</span>';
+    const t = type.toLowerCase().trim();
     if (t === 'sale') return '<span class="badge badge-sale">Sale</span>';
     if (t === 'fee') return '<span class="badge badge-fee">Fee</span>';
     if (t === 'shipping') return '<span class="badge badge-shipping">Shipping</span>';
     if (t === 'materials') return '<span class="badge badge-materials">Materials</span>';
     if (t === 'ad') return '<span class="badge badge-ad">Ad Revenue</span>';
+    // Loose matching for purchases — catches "Collector Box", "Booster Box", "Case", etc.
+    if (t.includes('box') || t.includes('case')) return '<span class="badge badge-box">Box</span>';
+    if (t.includes('pack')) return '<span class="badge badge-pack">Pack</span>';
     return `<span class="badge badge-fee">${type}</span>`;
   }
 
@@ -768,26 +768,35 @@
     return '<span class="status-badge status-upcoming">Upcoming</span>';
   }
 
-  // Compute a chapter's real spent/sold directly from its Ledger rows.
+  // Compute a chapter's real spent/sold/avg prices directly from its Ledger rows.
   // spent = pack + box/case + shipping + materials costs (real cash out)
   // sold  = sale + fee + ad amounts (fee is entered negative, so it nets against sale;
   //         this makes "sold" equal actual cash received, matching the "after fees" label)
-  // NOTE: boxes_opened / packs_opened are NOT derived here — a Ledger "box"/"case" row
-  // records a purchase, not an opening event, and can't reliably imply a quantity (e.g. a
-  // "case" row may cover 6 boxes). Those two counts are entered manually on the Chapters tab.
+  // avgBoxPrice / avgPackPrice = total $ spent on that type / total quantity purchased,
+  // since boxes/packs are often bought individually from different sellers at different
+  // prices. A row's "quantity" column defaults to 1 if left blank.
+  // NOTE: boxes_opened / packs_opened are NOT derived here — a Ledger box/pack row records
+  // a purchase, not an opening event. Those two counts are entered manually on Chapters tab.
   function computeChapterStats(chapterNum) {
     const rows = ledgerRows.filter(r => String(r.chapter) === String(chapterNum));
     let spent = 0, sold = 0;
+    let boxSpent = 0, boxQty = 0, packSpent = 0, packQty = 0;
     rows.forEach(r => {
       const t = (r.type || '').toLowerCase().trim();
       const amt = r.amount;
-      const isBoxLike = t === 'box' || t === 'boxes' || t === 'case' || t === 'cases';
-      const isPackLike = t === 'pack' || t === 'packs';
-      if (isBoxLike || isPackLike) { spent += Math.abs(amt); }
+      const qty = r.quantity > 0 ? r.quantity : 1;
+      const isBoxLike = t.includes('box') || t.includes('case');
+      const isPackLike = !isBoxLike && t.includes('pack');
+      if (isBoxLike) { spent += Math.abs(amt); boxSpent += Math.abs(amt); boxQty += qty; }
+      else if (isPackLike) { spent += Math.abs(amt); packSpent += Math.abs(amt); packQty += qty; }
       else if (t === 'shipping' || t === 'materials') { spent += Math.abs(amt); }
       else if (t === 'sale' || t === 'fee' || t === 'ad') { sold += amt; }
     });
-    return { spent, sold };
+    return {
+      spent, sold,
+      avgBoxPrice: boxQty > 0 ? boxSpent / boxQty : null,
+      avgPackPrice: packQty > 0 ? packSpent / packQty : null
+    };
   }
 
   // Net gauge: -1 (lost everything spent) to +1 (doubled money), 0 = break even
@@ -957,12 +966,12 @@
 
       <div class="chapter-meta-grid">
         <div class="chapter-meta-cell">
-          <div class="stat-label">Box Price</div>
-          <div class="meta-value">${ch.box_price ? fmt(ch.box_price) : '—'}</div>
+          <div class="stat-label">Avg Box Price</div>
+          <div class="meta-value">${ch.avg_box_price ? fmt(ch.avg_box_price) : '—'}</div>
         </div>
         <div class="chapter-meta-cell">
-          <div class="stat-label">Pack Price</div>
-          <div class="meta-value">${ch.pack_price ? fmt(ch.pack_price) : '—'}</div>
+          <div class="stat-label">Avg Pack Price</div>
+          <div class="meta-value">${ch.avg_pack_price ? fmt(ch.avg_pack_price) : '—'}</div>
         </div>
         <div class="chapter-meta-cell">
           <div class="stat-label">Boxes Opened</div>
@@ -1077,16 +1086,21 @@
         chapter: r.chapter,
         description: r.description || '',
         type: r.type || '',
-        amount: num(r.amount)
+        amount: num(r.amount),
+        quantity: num(r.quantity)
       }));
 
-      // Real spent/sold come entirely from the Ledger. Boxes/packs opened are entered
-      // manually on the Chapters tab (already picked up above) since a purchase row in the
-      // Ledger doesn't reliably tell us how many were actually opened.
+      // Real spent/sold/avg prices come entirely from the Ledger. Boxes/packs opened are
+      // entered manually on the Chapters tab (already picked up above) since a purchase row
+      // in the Ledger doesn't reliably tell us how many were actually opened.
+      // Avg Box/Pack Price falls back to the Chapters tab reference price until real
+      // purchases are logged.
       chapters.forEach(c => {
         const stats = computeChapterStats(c.chapter_num);
         c.spent = stats.spent;
         c.sold = stats.sold;
+        c.avg_box_price = stats.avgBoxPrice !== null ? stats.avgBoxPrice : c.box_price;
+        c.avg_pack_price = stats.avgPackPrice !== null ? stats.avgPackPrice : c.pack_price;
       });
 
       buildChaptersNav();
