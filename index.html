@@ -694,6 +694,18 @@
     });
   }
 
+  function formatLastUpdated(raw) {
+    if (!raw) return '—';
+    const m = String(raw).match(/^Date\((\d+),(\d+),(\d+)\)$/);
+    if (m) {
+      const year = m[1];
+      const month = parseInt(m[2], 10) + 1;
+      const day = m[3];
+      return `${month}/${day}/${year}`;
+    }
+    return raw;
+  }
+
   function num(v) {
     const n = parseFloat(v);
     return isNaN(n) ? 0 : n;
@@ -817,7 +829,7 @@
     netCard.classList.remove('net-pos', 'net-neg');
     netCard.classList.add(net >= 0 ? 'net-pos' : 'net-neg');
 
-    const lastUpdated = totals.last_updated || '—';
+    const lastUpdated = formatLastUpdated(totals.last_updated);
     document.getElementById('header-updated').textContent = 'LAST UPDATED: ' + lastUpdated;
 
     renderGauge(
