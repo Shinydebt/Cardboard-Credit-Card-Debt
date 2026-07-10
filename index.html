@@ -768,24 +768,26 @@
     return '<span class="status-badge status-upcoming">Upcoming</span>';
   }
 
-  // Compute a chapter's real spent/sold/boxes/packs directly from its Ledger rows.
-  // spent = pack + box + shipping + materials costs (real cash out)
+  // Compute a chapter's real spent/sold directly from its Ledger rows.
+  // spent = pack + box/case + shipping + materials costs (real cash out)
   // sold  = sale + fee + ad amounts (fee is entered negative, so it nets against sale;
   //         this makes "sold" equal actual cash received, matching the "after fees" label)
+  // NOTE: boxes_opened / packs_opened are NOT derived here — a Ledger "box"/"case" row
+  // records a purchase, not an opening event, and can't reliably imply a quantity (e.g. a
+  // "case" row may cover 6 boxes). Those two counts are entered manually on the Chapters tab.
   function computeChapterStats(chapterNum) {
     const rows = ledgerRows.filter(r => String(r.chapter) === String(chapterNum));
-    let spent = 0, sold = 0, boxesOpened = 0, packsOpened = 0;
+    let spent = 0, sold = 0;
     rows.forEach(r => {
       const t = (r.type || '').toLowerCase().trim();
       const amt = r.amount;
       const isBoxLike = t === 'box' || t === 'boxes' || t === 'case' || t === 'cases';
       const isPackLike = t === 'pack' || t === 'packs';
-      if (isBoxLike) { spent += Math.abs(amt); boxesOpened += 1; }
-      else if (isPackLike) { spent += Math.abs(amt); packsOpened += 1; }
+      if (isBoxLike || isPackLike) { spent += Math.abs(amt); }
       else if (t === 'shipping' || t === 'materials') { spent += Math.abs(amt); }
       else if (t === 'sale' || t === 'fee' || t === 'ad') { sold += amt; }
     });
-    return { spent, sold, boxesOpened, packsOpened };
+    return { spent, sold };
   }
 
   // Net gauge: -1 (lost everything spent) to +1 (doubled money), 0 = break even
@@ -1061,8 +1063,8 @@
           start_date: c.start_date || '',
           box_price: num(c.box_price),
           pack_price: num(c.pack_price),
-          boxes_opened: 0,
-          packs_opened: 0,
+          boxes_opened: num(c.boxes_opened),
+          packs_opened: num(c.packs_opened),
           pull_value: num(c.pull_value),
           spent: 0,
           sold: 0,
@@ -1078,14 +1080,13 @@
         amount: num(r.amount)
       }));
 
-      // Real spent/sold/boxes/packs come entirely from the Ledger now —
-      // the Chapters tab only holds reference info (price, status, pull value, summary).
+      // Real spent/sold come entirely from the Ledger. Boxes/packs opened are entered
+      // manually on the Chapters tab (already picked up above) since a purchase row in the
+      // Ledger doesn't reliably tell us how many were actually opened.
       chapters.forEach(c => {
         const stats = computeChapterStats(c.chapter_num);
         c.spent = stats.spent;
         c.sold = stats.sold;
-        c.boxes_opened = stats.boxesOpened;
-        c.packs_opened = stats.packsOpened;
       });
 
       buildChaptersNav();
