@@ -368,6 +368,7 @@
     .status-active { border-color: var(--sage); color: var(--sage); }
     .status-complete { border-color: var(--gold); color: var(--gold); }
     .status-upcoming { border-color: var(--muted); color: var(--muted); }
+    .status-ordered { border-color: #3a6b8a; color: #3a6b8a; }
 
     /* CHAPTER PAGE */
     .chapter-header-row {
@@ -448,6 +449,8 @@
     .badge-box { border-color: var(--gold); color: var(--gold); }
     .badge-sale { border-color: var(--sage); color: var(--sage); }
     .badge-fee { border-color: var(--muted); color: var(--muted); }
+    .badge-shipping { border-color: #3a6b8a; color: #3a6b8a; }
+    .badge-materials { border-color: #6b5a3a; color: #6b5a3a; }
     .badge-ad { border-color: #6b4fa0; color: #6b4fa0; }
 
     /* ABOUT */
@@ -694,7 +697,7 @@
     });
   }
 
-  function formatLastUpdated(raw) {
+  function formatSheetDate(raw) {
     if (!raw) return '—';
     const m = String(raw).match(/^Date\((\d+),(\d+),(\d+)\)$/);
     if (m) {
@@ -726,6 +729,8 @@
     if (t === 'box') return '<span class="badge badge-box">Box</span>';
     if (t === 'sale') return '<span class="badge badge-sale">Sale</span>';
     if (t === 'fee') return '<span class="badge badge-fee">Fee</span>';
+    if (t === 'shipping') return '<span class="badge badge-shipping">Shipping</span>';
+    if (t === 'materials') return '<span class="badge badge-materials">Materials</span>';
     if (t === 'ad') return '<span class="badge badge-ad">Ad Revenue</span>';
     return `<span class="badge badge-fee">${type}</span>`;
   }
@@ -734,7 +739,26 @@
     const s = (status || '').toLowerCase();
     if (s === 'active') return '<span class="status-badge status-active">Active</span>';
     if (s === 'complete' || s === 'completed') return '<span class="status-badge status-complete">Complete</span>';
+    if (s === 'ordered') return '<span class="status-badge status-ordered">Ordered</span>';
     return '<span class="status-badge status-upcoming">Upcoming</span>';
+  }
+
+  // Compute a chapter's real spent/sold/boxes/packs directly from its Ledger rows.
+  // spent = pack + box + shipping + materials costs (real cash out)
+  // sold  = sale + fee + ad amounts (fee is entered negative, so it nets against sale;
+  //         this makes "sold" equal actual cash received, matching the "after fees" label)
+  function computeChapterStats(chapterNum) {
+    const rows = ledgerRows.filter(r => String(r.chapter) === String(chapterNum));
+    let spent = 0, sold = 0, boxesOpened = 0, packsOpened = 0;
+    rows.forEach(r => {
+      const t = (r.type || '').toLowerCase();
+      const amt = r.amount;
+      if (t === 'box') { spent += Math.abs(amt); boxesOpened += 1; }
+      else if (t === 'pack') { spent += Math.abs(amt); packsOpened += 1; }
+      else if (t === 'shipping' || t === 'materials') { spent += Math.abs(amt); }
+      else if (t === 'sale' || t === 'fee' || t === 'ad') { sold += amt; }
+    });
+    return { spent, sold, boxesOpened, packsOpened };
   }
 
   // Net gauge: -1 (lost everything spent) to +1 (doubled money), 0 = break even
@@ -829,7 +853,7 @@
     netCard.classList.remove('net-pos', 'net-neg');
     netCard.classList.add(net >= 0 ? 'net-pos' : 'net-neg');
 
-    const lastUpdated = formatLastUpdated(totals.last_updated);
+    const lastUpdated = formatSheetDate(totals.last_updated);
     document.getElementById('header-updated').textContent = 'LAST UPDATED: ' + lastUpdated;
 
     renderGauge(
@@ -874,7 +898,7 @@
           const isIncome = amt >= 0;
           return `
             <tr>
-              <td>${r.date || '—'}</td>
+              <td>${formatSheetDate(r.date)}</td>
               <td>${r.description || '—'}</td>
               <td>${badgeFor(r.type)}</td>
               <td class="${isIncome ? 'type-income' : 'type-expense'}">${amt >= 0 ? '+' : ''}${fmt(amt)}</td>
@@ -985,11 +1009,11 @@
           start_date: c.start_date || '',
           box_price: num(c.box_price),
           pack_price: num(c.pack_price),
-          boxes_opened: Math.round(num(c.boxes_opened)),
-          packs_opened: Math.round(num(c.packs_opened)),
+          boxes_opened: 0,
+          packs_opened: 0,
           pull_value: num(c.pull_value),
-          spent: num(c.spent),
-          sold: num(c.sold),
+          spent: 0,
+          sold: 0,
           summary: c.summary || ''
         }))
         .sort((a, b) => a.chapter_num - b.chapter_num);
@@ -1001,6 +1025,16 @@
         type: r.type || '',
         amount: num(r.amount)
       }));
+
+      // Real spent/sold/boxes/packs come entirely from the Ledger now —
+      // the Chapters tab only holds reference info (price, status, pull value, summary).
+      chapters.forEach(c => {
+        const stats = computeChapterStats(c.chapter_num);
+        c.spent = stats.spent;
+        c.sold = stats.sold;
+        c.boxes_opened = stats.boxesOpened;
+        c.packs_opened = stats.packsOpened;
+      });
 
       buildChaptersNav();
       renderLifetime();
