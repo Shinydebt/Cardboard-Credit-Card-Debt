@@ -415,6 +415,30 @@
       margin-right: 10px;
     }
 
+    .pull-compare {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      padding: 20px 22px;
+      margin-bottom: 32px;
+    }
+    .pull-compare-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-bottom: 14px;
+    }
+    .pull-compare-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      margin-top: 2px;
+    }
+    .pull-verdict {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .pull-verdict strong { color: var(--brand); }
+
     /* LEDGER TABLE */
     .ledger-table { width: 100%; border-collapse: collapse; }
     .ledger-table th {
@@ -725,8 +749,9 @@
   function badgeFor(type) {
     if (!type) return '';
     const t = type.toLowerCase();
-    if (t === 'pack') return '<span class="badge badge-pack">Pack</span>';
-    if (t === 'box') return '<span class="badge badge-box">Box</span>';
+    if (t === 'pack' || t === 'packs') return '<span class="badge badge-pack">Pack</span>';
+    if (t === 'box' || t === 'boxes') return '<span class="badge badge-box">Box</span>';
+    if (t === 'case' || t === 'cases') return '<span class="badge badge-box">Case</span>';
     if (t === 'sale') return '<span class="badge badge-sale">Sale</span>';
     if (t === 'fee') return '<span class="badge badge-fee">Fee</span>';
     if (t === 'shipping') return '<span class="badge badge-shipping">Shipping</span>';
@@ -751,10 +776,12 @@
     const rows = ledgerRows.filter(r => String(r.chapter) === String(chapterNum));
     let spent = 0, sold = 0, boxesOpened = 0, packsOpened = 0;
     rows.forEach(r => {
-      const t = (r.type || '').toLowerCase();
+      const t = (r.type || '').toLowerCase().trim();
       const amt = r.amount;
-      if (t === 'box') { spent += Math.abs(amt); boxesOpened += 1; }
-      else if (t === 'pack') { spent += Math.abs(amt); packsOpened += 1; }
+      const isBoxLike = t === 'box' || t === 'boxes' || t === 'case' || t === 'cases';
+      const isPackLike = t === 'pack' || t === 'packs';
+      if (isBoxLike) { spent += Math.abs(amt); boxesOpened += 1; }
+      else if (isPackLike) { spent += Math.abs(amt); packsOpened += 1; }
       else if (t === 'shipping' || t === 'materials') { spent += Math.abs(amt); }
       else if (t === 'sale' || t === 'fee' || t === 'ad') { sold += amt; }
     });
@@ -891,6 +918,18 @@
     const net = ch.sold - ch.spent;
     const rows = ledgerRows.filter(r => String(r.chapter) === String(ch.chapter_num));
 
+    const pullDelta = ch.pull_value - ch.sold;
+    let pullVerdict;
+    if (!ch.pull_value && !ch.sold) {
+      pullVerdict = 'Nothing pulled or sold yet — check back once packs start getting ripped.';
+    } else if (pullDelta > 0) {
+      pullVerdict = `TCGplayer "market price" said this pile was worth ${fmt(ch.pull_value)}. Actual buyers paid ${fmt(ch.sold)}. The gap — ${fmt(pullDelta)} — is where hopium goes to die.`;
+    } else if (pullDelta < 0) {
+      pullVerdict = `Actual sales (${fmt(ch.sold)}) beat the pull estimate (${fmt(ch.pull_value)}) by ${fmt(Math.abs(pullDelta))}. Rare. Suspicious. Enjoy it.`;
+    } else {
+      pullVerdict = `Sold exactly matches pull value. Statistically improbable — double-check the math.`;
+    }
+
     const ledgerHtml = rows.length === 0
       ? '<tr class="empty-row"><td colspan="4">NO TRANSACTIONS LOGGED FOR THIS CHAPTER YET</td></tr>'
       : rows.map(r => {
@@ -951,9 +990,22 @@
         </div>
       </div>
 
-      <div class="pull-note">
-        <span class="pull-figure">${fmt(ch.pull_value)}</span>
-        <strong>Pull Value — reference only.</strong> This is the TCGplayer market price of everything opened in this chapter. It is not real money and is never counted toward spent, sold, or net. The numbers above are the only ones that matter.
+      <div class="pull-compare">
+        <div class="pull-compare-row">
+          <div>
+            <div class="stat-label">Pulled (Est. Value)</div>
+            <div class="pull-compare-value" style="color:var(--gold);">${fmt(ch.pull_value)}</div>
+          </div>
+          <div>
+            <div class="stat-label">Actually Sold</div>
+            <div class="pull-compare-value" style="color:var(--sage);">${fmt(ch.sold)}</div>
+          </div>
+          <div>
+            <div class="stat-label">Reality Gap</div>
+            <div class="pull-compare-value" style="color:${pullDelta > 0 ? 'var(--rust)' : 'var(--sage)'};">${pullDelta > 0 ? '-' : '+'}${fmt(Math.abs(pullDelta))}</div>
+          </div>
+        </div>
+        <div class="pull-verdict"><strong>Pull Value is a TCGplayer market-price estimate, not real money</strong> — it's never counted toward Spent, Sold, or Net above. ${pullVerdict}</div>
       </div>
 
       <div class="section">
